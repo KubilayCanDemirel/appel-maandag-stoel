@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ios/ci-run.sh ios/get-llama.sh
-      - run: brew install xcodegen
+      - run: ios/ci-run.sh ios/get-xcodegen.sh
       - run: cd ios && ./ci-run.sh xcodegen generate
       - name: Bouwen voor iPhone (zonder handtekening)
         run: |
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ios/ci-run.sh ios/get-llama.sh
-      - run: brew install xcodegen
+      - run: ios/ci-run.sh ios/get-xcodegen.sh
       - run: cd ios && ./ci-run.sh xcodegen generate
       - run: |
           cd ios
