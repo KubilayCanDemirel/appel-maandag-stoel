@@ -1,0 +1,8 @@
+ios/Frameworks/
+ios/build/
+ios/Info.plist
+ios/*.xcodeproj/
+windows/bin/
+tests/bin/
+*.gguf
+*.ipa
