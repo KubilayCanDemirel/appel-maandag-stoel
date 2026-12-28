@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ipa:
     name: IPA bouwen
@@ -13,13 +16,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: ios/get-llama.sh
+      - run: ios/ci-run.sh ios/get-llama.sh
       - run: brew install xcodegen
-      - run: cd ios && xcodegen generate
+      - run: cd ios && ./ci-run.sh xcodegen generate
       - name: Bouwen voor iPhone (zonder handtekening)
         run: |
           cd ios
-          xcodebuild -project iPhoneAI.xcodeproj -scheme iPhoneAI -configuration Release \
+          ./ci-run.sh xcodebuild -project iPhoneAI.xcodeproj -scheme iPhoneAI -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
       - name: IPA inpakken
@@ -39,15 +42,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: ios/get-llama.sh
+      - run: ios/ci-run.sh ios/get-llama.sh
       - run: brew install xcodegen
-      - run: cd ios && xcodegen generate
+      - run: cd ios && ./ci-run.sh xcodegen generate
       - run: |
           cd ios
-          xcodebuild -project iPhoneAI.xcodeproj -scheme iPhoneAI -configuration Debug \
+          ./ci-run.sh xcodebuild -project iPhoneAI.xcodeproj -scheme iPhoneAI -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
-      - run: ios/smoke-test.sh ios/build/Build/Products/Debug-iphonesimulator/iPhoneAI.app
+      - run: ios/ci-run.sh ios/smoke-test.sh ios/build/Build/Products/Debug-iphonesimulator/iPhoneAI.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:
