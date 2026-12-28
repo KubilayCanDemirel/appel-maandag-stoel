@@ -12,8 +12,8 @@ concurrency:
 jobs:
   ipa:
     name: IPA bouwen
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - run: ios/ci-run.sh ios/get-llama.sh
@@ -38,8 +38,8 @@ jobs:
           if-no-files-found: error
   test:
     name: Testen in de simulator
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - run: ios/ci-run.sh ios/get-llama.sh
@@ -49,7 +49,7 @@ jobs:
           cd ios
           ./ci-run.sh xcodebuild -project iPhoneAI.xcodeproj -scheme iPhoneAI -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+            ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO -quiet
       - run: ios/ci-run.sh ios/smoke-test.sh ios/build/Build/Products/Debug-iphonesimulator/iPhoneAI.app
       - uses: actions/upload-artifact@v4
         if: always()
